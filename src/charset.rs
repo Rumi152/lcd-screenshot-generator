@@ -4,15 +4,15 @@ pub(crate) type CellPixels = [[bool; 8]; 5];
 pub struct Glyph(pub(crate) CellPixels);
 
 impl Glyph {
-    pub fn blank() -> Self {
+    pub const fn blank() -> Self {
         Self([[false; 8]; 5])
     }
 
-    pub fn from_code(code: u8) -> Self {
+    pub const fn from_code(code: u8) -> Self {
         Glyph(decode(ROM_A00[code as usize]))
     }
 
-    pub fn from_bits(data: [u8; 5]) -> Self {
+    pub const fn from_bits(data: [u8; 5]) -> Self {
         Glyph(decode(data))
     }
 }
@@ -278,6 +278,20 @@ const ROM_A00: [[u8; 5]; 256] = [
     [0xFF, 0xFF, 0xFF, 0xFF, 0xFF], // 0xFF
 ];
 
-fn decode(columns: [u8; 5]) -> CellPixels {
-    columns.map(|bits| std::array::from_fn(|row| bits & (1 << row) != 0))
+// fn decode(columns: [u8; 5]) -> CellPixels {
+//     columns.map(|bits| std::array::from_fn(|row| bits & (1 << row) != 0))
+// }
+
+const fn decode(columns: [u8; 5]) -> CellPixels {
+    let mut pixels = [[false; 8]; 5];
+    let mut col = 0;
+    while col < 5 {
+        let mut row = 0;
+        while row < 8 {
+            pixels[col][row] = columns[col] & (1 << row) != 0;
+            row += 1;
+        }
+        col += 1;
+    }
+    pixels
 }
